@@ -1,0 +1,10 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const webauthn_1 = require("../controllers/webauthn");
+const router = (0, express_1.Router)();
+router.post('/register/options', webauthn_1.generateRegOptions);
+router.post('/register/verify', webauthn_1.verifyRegResponse);
+router.post('/authenticate/options', webauthn_1.generateAuthOptions);
+router.post('/authenticate/verify', webauthn_1.verifyAuthResponse);
+exports.default = router;

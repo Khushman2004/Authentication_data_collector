@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Participant {
+  id                 String     @id @default(uuid())
+  anonymousCode      String     @unique // e.g., P-001
+  experienceLevel    String?
+  ageRange           String?
+  consent            Boolean    @default(false)
+  consentTimestamp   DateTime?
+  experimentOrder    String     // "PASSWORD_FIRST" | "BIOMETRIC_FIRST"
+  createdAt          DateTime   @default(now())
+  
+  experiments        Experiment[]
+  webAuthnCredentials WebAuthnCredential[]
+  questionnaireResponse QuestionnaireResponse?
+}
+
+model Experiment {
+  id                 String    @id @default(uuid())
+  participantId      String
+  participant        Participant @relation(fields: [participantId], references: [id])
+  method             String    // "PASSWORD" | "BIOMETRIC"
+  attemptNumber      Int
+  startedAt          DateTime
+  completedAt        DateTime?
+  durationMs         Int?
+  success            Boolean   @default(false)
+  failureReason      String?
+  retryCount         Int       @default(0)
+  createdAt          DateTime  @default(now())
+  
+  // Specific fields
+  passwordStrength   String?   // For password experiments
+  authenticatorType  String?   // For biometric experiments
+}
+
+model WebAuthnCredential {
+  id                 String    @id @default(uuid())
+  participantId      String
+  participant        Participant @relation(fields: [participantId], references: [id])
+  credentialId       String    @unique
+  publicKey          Bytes
+  counter            BigInt
+  authenticatorType  String?
+  createdAt          DateTime  @default(now())
+  lastUsedAt         DateTime  @default(now())
+}
+
+model QuestionnaireResponse {
+  id                     String    @id @default(uuid())
+  participantId          String    @unique
+  participant            Participant @relation(fields: [participantId], references: [id])
+  passwordEase           Int
+  biometricEase          Int
+  passwordSpeed          Int
+  biometricSpeed         Int
+  passwordConvenience    Int
+  biometricConvenience   Int
+  passwordSecurity       Int
+  biometricSecurity      Int
+  passwordSatisfaction   Int
+  biometricSatisfaction  Int
+  passwordWillingness    Int
+  biometricWillingness   Int
+  preferredMethod        String    // "PASSWORD" | "BIOMETRIC" | "NONE"
+  createdAt              DateTime  @default(now())
+}
+
+model ResearcherUser {
+  id        String   @id @default(uuid())
+  username  String   @unique
+  password  String   // Hashed
+  createdAt DateTime @default(now())
+}
